@@ -1,0 +1,98 @@
+module matrix_crossbar #(
+    parameter W = 6   
+)(
+    input  wire [W-1:0] in0,
+    input  wire [W-1:0] in1,
+    input  wire [W-1:0] in2,
+    input  wire [W-1:0] in3,
+    input  wire [W-1:0] in4,
+
+    input  wire [4:0] select0,  
+    input  wire [4:0] select1,  
+    input  wire [4:0] select2,  
+    input  wire [4:0] select3, 
+    input  wire [4:0] select4, 
+
+    output wire [W-1:0] out0,
+    output wire [W-1:0] out1,
+    output wire [W-1:0] out2,
+    output wire [W-1:0] out3,
+    output wire [W-1:0] out4
+);
+
+    
+    assign out0 = (select0[0]) ? in0 :
+                  (select0[1]) ? in1 :
+                  (select0[2]) ? in2 :
+                  (select0[3]) ? in3 :
+                  (select0[4]) ? in4 : {W{1'bz}};
+    assign out1 = (select1[0]) ? in0 :
+                  (select1[1]) ? in1 :
+                  (select1[2]) ? in2 :
+                  (select1[3]) ? in3 :
+                  (select1[4]) ? in4 : {W{1'bz}};
+    assign out2 = (select2[0]) ? in0 :
+                  (select2[1]) ? in1 :
+                  (select2[2]) ? in2 :
+                  (select2[3]) ? in3 :
+                  (select2[4]) ? in4 : {W{1'bz}};  
+    assign out3 = (select3[0]) ? in0 :
+                  (select3[1]) ? in1 :
+                  (select3[2]) ? in2 :
+                  (select3[3]) ? in3 :
+                  (select3[4]) ? in4 : {W{1'bz}};
+    assign out4 = (select4[0]) ? in0 :
+                  (select4[1]) ? in1 :
+                  (select4[2]) ? in2 :
+                  (select4[3]) ? in3 :
+                  (select4[4]) ? in4 : {W{1'bz}};
+endmodule
+
+
+TEST BENCH:
+
+
+
+`timescale 1ns / 1ps
+
+module matrix_crossbar_tb;
+
+    parameter W = 6;
+
+    // Inputs
+    reg [W-1:0] in0, in1, in2, in3, in4;
+    reg [4:0] select0, select1, select2, select3, select4;
+
+    // Outputs
+    wire [W-1:0] out0, out1, out2, out3, out4;
+
+    // Instantiate the matrix crossbar
+    matrix_crossbar #(.W(W)) uut (
+        .in0(in0), .in1(in1), .in2(in2), .in3(in3), .in4(in4),
+        .select0(select0),
+        .select1(select1),
+        .select2(select2),
+        .select3(select3),
+        .select4(select4),
+        .out0(out0), .out1(out1), .out2(out2), .out3(out3), .out4(out4)
+    );
+    initial begin
+        in0 = 6'b000001;
+        in1 = 6'b000010;
+        in2 = 6'b000100;
+        in3 = 6'b001000;
+        in4 = 6'b010000;
+        select0 = 5'b00001; 
+        select1 = 5'b00100; 
+        select2 = 5'b00010; 
+        select3 = 5'b10000; 
+        select4 = 5'b01000; 
+        #10; 
+        $display("out0 = %b (should be in0 = 000001)", out0);
+        $display("out1 = %b (should be in2 = 000100)", out1);
+        $display("out2 = %b (should be in1 = 000010)", out2);
+        $display("out3 = %b (should be in4 = 010000)", out3);
+        $display("out4 = %b (should be in3 = 001000)", out4);
+        $finish;
+    end
+endmodule
